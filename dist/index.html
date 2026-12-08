@@ -30,6 +30,7 @@
     @media(max-width:1050px){.kpis,.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.work,.lower{grid-template-columns:1fr}.chart-deck{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.shell{display:block}.side{position:static;height:auto;padding:14px}.brand{padding-bottom:12px}.nav{display:flex;overflow:auto;margin-top:12px}.nav button{white-space:nowrap}.nav button.active{box-shadow:inset 0 -3px var(--cyan)}main{padding:20px 14px}.top{display:block}.top-actions{justify-items:start;margin-top:12px}.kpis,.overview,.chart-deck,.source-links{grid-template-columns:1fr}.status-wrap{grid-template-columns:1fr}.ring{margin:auto}.subhead{display:block}.scopebar{align-items:flex-start;flex-direction:column}}
   .main-col{min-width:0}.lang-row{display:flex;justify-content:flex-end;padding:14px 32px 0}.lang-row+main{padding-top:10px}.lang-switch{display:flex;padding:3px;background:#dfe9ef;border-radius:10px}.lang-switch button{border:0;background:transparent;color:#506a7a;padding:5px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;min-width:46px}.lang-switch button.active{background:white;color:var(--blue);box-shadow:0 2px 7px rgba(15,55,78,.14)}
   @media (max-width:760px){.lang-row{padding:12px 14px 0}}
+.notice b,.scope-pill,.tag,.qty{white-space:nowrap;flex-shrink:0}.sys-foot{gap:6px;flex-wrap:wrap}.sys-foot span{white-space:nowrap}
   </style>
 </head>
 <body>
@@ -106,7 +107,7 @@ function lineChart(values,unit,xLabels){
  const area=points+" "+x(values.length-1)+","+(h-p.b)+" "+x(0)+","+(h-p.b);
  let grid="";for(let i=0;i<5;i++){const yy=p.t+i*(h-p.t-p.b)/4;const val=Math.round(max-i*(max-min)/4);grid+='<line class="gridline" x1="'+p.l+'" y1="'+yy+'" x2="'+(w-p.r)+'" y2="'+yy+'"/><text x="2" y="'+(yy+4)+'">'+val+'</text>'}
  const labels=ticks.map((t,i)=>t?'<text text-anchor="middle" x="'+x(i)+'" y="'+(h-7)+'">'+esc(t)+'</text>':"").join("");
- return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="示意趨勢圖"><defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24c3d8" stop-opacity=".28"/><stop offset="1" stop-color="#24c3d8" stop-opacity=".02"/></linearGradient></defs>'+grid+'<polygon class="area" points="'+area+'"/><polyline class="series" points="'+points+'"/>'+values.map((v,i)=>'<circle class="dot" cx="'+x(i)+'" cy="'+y(v)+'" r="3"/>').join("")+labels+'<text x="'+(w-20)+'" y="12">'+esc(unit)+'</text></svg>';
+ return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="示意趨勢圖"><defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24c3d8" stop-opacity=".28"/><stop offset="1" stop-color="#24c3d8" stop-opacity=".02"/></linearGradient></defs>'+grid+'<polygon class="area" points="'+area+'"/><polyline class="series" points="'+points+'"/>'+values.map((v,i)=>'<circle class="dot" cx="'+x(i)+'" cy="'+y(v)+'" r="3"/>').join("")+labels+'<text text-anchor="end" x="'+(w-4)+'" y="12">'+esc(unit)+'</text></svg>';
 }
 function kpiCard(k,i){return '<article class="card kpi '+(["","green","amber","red"][i]||"")+'"><div class="kpi-label">'+esc(k[0])+'</div><div class="kpi-value">'+esc(k[1])+'<small>'+esc(k[2])+'</small></div><div class="kpi-note">依據：'+esc(k[3])+' · 示意</div>'+(k[4]?'<div class="kpi-impl">'+esc(k[4])+'</div>':"")+'</article>'}
 function equipmentRows(s){
@@ -374,8 +375,8 @@ const I18N_PATTERNS=[
  {re:/^3DFM分析修正｜(.+)可分析項目$/,fn:function(m){var s={"電力":"Power","照明":"Lighting","空調":"HVAC","消防":"Fire Protection","給排水":"Plumbing & Drainage","水表":"Water Meters","數位監視":"CCTV Surveillance","門禁":"Access Control","緊急求救":"Emergency Help","安防":"Security","停管":"Parking Management","充電樁":"EV Chargers","太陽能":"Solar PV","電梯":"Elevators","噴灌":"Irrigation","其他":"Others"};return "3DFM Analysis Revision | "+s[m[1]]+" · Available Analyses"}},
  {re:/^(冰水主機 CHU|冰水泵浦 CHP|冷卻水泵 CDP|冷卻水塔風扇 CT|二次冰水泵 SCHP)：(\d+)台$/,fn:function(m){var n={"冰水主機 CHU":"Chiller CHU","冰水泵浦 CHP":"Chilled water pump CHP","冷卻水泵 CDP":"Condenser water pump CDP","冷卻水塔風扇 CT":"Cooling tower fan CT","二次冰水泵 SCHP":"Secondary chilled water pump SCHP"};return n[m[1]]+": "+m[2]+" units"}},
  {re:/^(\d[\d,]*) 台／組$/,fn:"$1 units"},
- {re:/^納管設備 ([\d,]+)$/,fn:"Managed equipment $1"},
- {re:/^異常 (\d+)（示意）$/,fn:"Abnormal $1 (illustrative)"},
+ {re:/^納管設備 ([\d,]+)$/,fn:"Managed $1"},
+ {re:/^異常 (\d+)（示意）$/,fn:"Abnormal $1"},
  {re:/^甲區 IO 表納管設備 ([\d,]+) 台／組$/,fn:"Zone A · Equipment covered by IO list: $1 units"},
  {re:/^乙區 IO 表納管設備 ([\d,]+) 台／組$/,fn:"Zone B · Equipment covered by IO list: $1 units"},
  {re:/^停止：(\d+)台$/,fn:"Stopped: $1"},
@@ -430,6 +431,86 @@ function i18nApply(){
  const md=document.querySelector('meta[name="description"]');
  if(md){if(!I18N_ZH.desc)I18N_ZH.desc=md.getAttribute("content");md.setAttribute("content",en?i18nTranslate(I18N_ZH.desc):I18N_ZH.desc)}
  document.querySelectorAll(".lang-switch button").forEach(function(b){const on=b.dataset.lang===uiLang;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
+ i18nFitAxisLabels();
+}
+/* EN only: wrap crowded x-axis category labels of the mini bar / stacked-bar charts
+   onto several lines (shrinking the font a little if needed) and grow those SVGs
+   downwards so the extra lines fit. */
+const SVG_NS="http://www.w3.org/2000/svg";
+const i18nSvgOrig=new WeakMap();
+function i18nAxisLabels(svg){
+ const axis=svg.querySelector("line.axisline");if(!axis)return null;
+ const ay=+axis.getAttribute("y1");
+ const labels=[...svg.querySelectorAll("text")].filter(t=>t.getAttribute("text-anchor")==="middle"&&+t.getAttribute("y")>ay+2&&!/^[\d\s:\/.,%+-]*$/.test(t.textContent));
+ if(labels.length<2)return null;
+ labels.sort((a,b)=>+a.getAttribute("x")-+b.getAttribute("x"));
+ return {ay,labels};
+}
+function i18nTokens(text){
+ const out=[];
+ text.split(/\s+/).filter(Boolean).forEach(w=>{
+  const parts=w.split(/(?<=[\-\/])|(?<=^Over)(?=[a-z]{4,})|(?<=^Under)(?=[a-z]{4,})/);
+  parts.forEach(pt=>{if(pt)out.push({t:pt,glue:/[\-\/]$/.test(pt)})});
+ });
+ return out;
+}
+function i18nSplitLines(text,measure,avail){
+ const toks=i18nTokens(text),lines=[];let cur="";
+ toks.forEach((tk,i)=>{
+  const cand=cur?(cur+(toks[i-1].glue?"":" ")+tk.t):tk.t;
+  if(cur&&measure(cand)>avail){lines.push(cur);cur=tk.t}else cur=cand;
+ });
+ if(cur)lines.push(cur);
+ return lines;
+}
+function i18nFitAxisLabels(){
+ document.querySelectorAll("svg").forEach(svg=>{
+  if(!i18nSvgOrig.has(svg))i18nSvgOrig.set(svg,{vb:svg.getAttribute("viewBox"),style:svg.getAttribute("style"),labels:[...svg.querySelectorAll("text")].map(t=>[t,t.innerHTML,t.getAttribute("style")])});
+  const o=i18nSvgOrig.get(svg);
+  if(o.vb==null)svg.removeAttribute("viewBox");else svg.setAttribute("viewBox",o.vb);
+  if(o.style==null)svg.removeAttribute("style");else svg.setAttribute("style",o.style);
+  o.labels.forEach(([t,html,st])=>{if(t.innerHTML!==html)t.innerHTML=html;if(st==null)t.removeAttribute("style");else t.setAttribute("style",st)});
+  if(uiLang!=="en")return;
+  const info=i18nAxisLabels(svg);if(!info)return;
+  const {labels}=info,vb=svg.viewBox.baseVal;
+  const xs=labels.map(t=>+t.getAttribute("x"));
+  const avail=labels.map((t,i)=>{
+   const l=i===0?xs[i]:(xs[i]-xs[i-1])/2;
+   const r=i===labels.length-1?vb.width-xs[i]:(xs[i+1]-xs[i])/2;
+   return 2*Math.min(l,r)-3;
+  });
+  let overlap=false;
+  for(let i=0;i<labels.length;i++){
+   const bb=labels[i].getBBox();
+   if(bb.x<0||bb.x+bb.width>vb.width)overlap=true;
+   if(i>0){const pb=labels[i-1].getBBox();if(bb.x-(pb.x+pb.width)<3)overlap=true}
+  }
+  if(!overlap)return;
+  const baseFs=parseFloat(getComputedStyle(labels[0]).fontSize)||10;
+  let chosen=null;
+  for(const scale of [1,0.9,0.8,0.7]){
+   labels.forEach(t=>t.style.fontSize=(baseFs*scale).toFixed(2)+"px");
+   const plan=labels.map((t,i)=>i18nSplitLines(t.textContent,s=>{const probe=document.createElementNS(SVG_NS,"tspan");probe.textContent=s;t.appendChild(probe);const w=probe.getComputedTextLength();probe.remove();return w},avail[i]));
+   const fits=plan.every((lines,i)=>lines.every(ln=>{const probe=document.createElementNS(SVG_NS,"tspan");probe.textContent=ln;labels[i].appendChild(probe);const w=probe.getComputedTextLength();probe.remove();return w<=avail[i]+0.5}));
+   chosen={scale,plan};
+   if(fits)break;
+  }
+  let maxLines=1;
+  labels.forEach((t,i)=>{
+   const lines=chosen.plan[i];
+   if(lines.length<2)return;
+   const x=t.getAttribute("x");
+   t.textContent="";
+   lines.forEach((ln,k)=>{const ts=document.createElementNS(SVG_NS,"tspan");ts.setAttribute("x",x);ts.setAttribute("dy",k===0?"0":"1.15em");ts.textContent=ln;t.appendChild(ts)});
+   maxLines=Math.max(maxLines,lines.length);
+  });
+  if(maxLines>1){
+   const extra=(maxLines-1)*11.5*chosen.scale;
+   const px=svg.getBoundingClientRect().height;
+   svg.setAttribute("viewBox",`0 0 ${vb.width} ${(vb.height+extra).toFixed(1)}`);
+   if(px)svg.style.height=(px*(vb.height+extra)/vb.height).toFixed(1)+"px";
+  }
+ });
 }
 function setUiLang(l){uiLang=l==="en"?"en":"zh";try{localStorage.setItem("uiLang",uiLang)}catch(e){}render()}
 document.addEventListener("click",function(e){const b=e.target.closest&&e.target.closest(".lang-switch button");if(b)setUiLang(b.dataset.lang)});
