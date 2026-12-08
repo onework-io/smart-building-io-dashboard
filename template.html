@@ -426,7 +426,8 @@ function i18nApply(){
    const v=en?i18nTranslate(store[a]):store[a];if(el.getAttribute(a)!==v)el.setAttribute(a,v);
   });
  });
- if(!I18N_ZH.title)I18N_ZH.title=document.title;
+ /* render() rewrites document.title on every page/hash change; re-capture the Chinese title whenever it is Chinese */
+ if(!I18N_ZH.title||I18N_CJK.test(document.title))I18N_ZH.title=document.title;
  document.title=en?i18nTranslate(I18N_ZH.title):I18N_ZH.title;
  const md=document.querySelector('meta[name="description"]');
  if(md){if(!I18N_ZH.desc)I18N_ZH.desc=md.getAttribute("content");md.setAttribute("content",en?i18nTranslate(I18N_ZH.desc):I18N_ZH.desc)}
